@@ -1,0 +1,35 @@
+name: Gerar IPA iOS
+
+# Isso permite que você aperte um botão no GitHub para gerar o app quando quiser
+on: workflow_dispatch 
+
+jobs:
+  build-ios:
+    runs-on: macos-latest # Pede um Mac emprestado para o GitHub
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Compilar iOS (Sem assinatura paga)
+        run: flutter build ios --release --no-codesign
+
+      - name: Empacotar em formato IPA
+        run: |
+          mkdir -p Payload
+          mv build/ios/iphoneos/Runner.app Payload/
+          zip -r app.ipa Payload
+
+      - name: Disponibilizar para Download
+        uses: actions/upload-artifact@v4
+        with:
+          name: meu-app-ios
+          path: app.ipa
